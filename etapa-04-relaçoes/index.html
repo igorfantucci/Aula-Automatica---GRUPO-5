@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BIODIESEL FACTORY | Jogo de Relações — Grupo 5</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- MENU INICIAL DO JOGO -->
+  <div id="start-menu" class="start-menu">
+    <div class="menu-card">
+      <div class="menu-header">
+        <div class="menu-badge">ECAA08 • GRUPO 5 • PLANTA DE BIODIESEL</div>
+        <h1 class="menu-title">⚙️ BIODIESEL FACTORY</h1>
+        <p class="menu-sub">Simulador Gráfico de Relações da Planta (Estilo Factorio)</p>
+      </div>
+
+      <div class="menu-section-lbl">📚 ESCOLHA UM TUTORIAL GUIADO (COM O ENGENHEIRO):</div>
+      <div class="menu-grid">
+        <button class="menu-item" onclick="enterFromMenu('lesson', 0)">
+          <span class="mi-tag">LIÇÃO 1</span>
+          <strong>🔄 Reflexividade</strong>
+          <small>Malhas de recirculação (a,a) ∈ R</small>
+        </button>
+        <button class="menu-item" onclick="enterFromMenu('lesson', 1)">
+          <span class="mi-tag">LIÇÃO 2</span>
+          <strong>⚖️ Simetria &amp; Antissimetria</strong>
+          <small>Troca térmica vs. contra-fluxo</small>
+        </button>
+        <button class="menu-item" onclick="enterFromMenu('lesson', 2)">
+          <span class="mi-tag">LIÇÃO 3</span>
+          <strong>⚡ Transitividade (Warshall)</strong>
+          <small>Atalhos de alcance na planta</small>
+        </button>
+        <button class="menu-item" onclick="enterFromMenu('lesson', 3)">
+          <span class="mi-tag">LIÇÃO 4</span>
+          <strong>📏 Ordem Parcial vs. Total</strong>
+          <small>Precedência completa dos setores</small>
+        </button>
+      </div>
+
+      <div class="menu-footer">
+        <button class="px-btn px-btn-green menu-sandbox-btn" onclick="enterFromMenu('mission', 0)">
+          🚨 ENTRAR NO MODO MISSÃO (5 PROBLEMAS REAIS DA PLANTA)
+        </button>
+        <div class="menu-mission-pills">
+          <button class="px-btn px-btn-sm" onclick="enterFromMenu('mission', 0)">M1: Vazamento</button>
+          <button class="px-btn px-btn-sm" onclick="enterFromMenu('mission', 1)">M2: Expansão NaOH</button>
+          <button class="px-btn px-btn-sm" onclick="enterFromMenu('mission', 2)">M3: Troca Térmica</button>
+          <button class="px-btn px-btn-sm" onclick="enterFromMenu('mission', 3)">M4: Contaminação</button>
+          <button class="px-btn px-btn-sm" onclick="enterFromMenu('mission', 4)">M5: Ordem Total</button>
+        </div>
+        <label class="menu-fs-opt">
+          <input type="checkbox" id="chk-auto-fullscreen" checked>
+          <span>⛶ Entrar em Tela Cheia automaticamente</span>
+        </label>
+        <div class="menu-credits">🎨 Design elaborado por <strong>Igor Fantucci</strong> • ECAA08 Automática (Grupo 5)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETA GRANDE ANIMADA INDICANDO EXATAMENTE ONDE CLICAR -->
+  <div id="big-pointer" class="big-pointer hidden" aria-hidden="true">
+    <div class="pointer-label">CLIQUE AQUI!</div>
+    <div class="pointer-arrow">⬇</div>
+  </div>
+
+  <!-- TOPBAR ESTILO GAME PIXEL INDUSTRIAL -->
+  <header class="px-topbar">
+    <div class="px-brand">
+      <div class="px-logo">⚙️</div>
+      <div>
+        <div class="px-title">BIODIESEL FACTORY • RELAÇÕES</div>
+        <div class="px-sub">Grupo 5 • Conecte máquinas reais com Tubos, Esteiras e Cabos</div>
+      </div>
+    </div>
+
+    <div class="px-top-actions">
+      <div id="classification-pill" class="px-status-badge">ANALISANDO...</div>
+      <button id="btn-menu" class="px-btn" onclick="openStartMenu()">🏠 Menu</button>
+      <button id="btn-tutorial" class="px-btn px-btn-amber" onclick="toggleTutorial()">👷 Engenheiro</button>
+      <button id="btn-fullscreen" class="px-btn" onclick="toggleFullscreen()">⛶ Tela Cheia</button>
+      <button id="btn-reset" class="px-btn" onclick="resetPlantPreset()">🏭 Padrão</button>
+      <button id="btn-clear" class="px-btn px-btn-red" onclick="clearAll()">🧹 Limpar</button>
+    </div>
+  </header>
+
+  <div class="px-workspace">
+    <!-- ÁREA DO JOGO -->
+    <main class="px-viewport">
+      <div id="mode-hint" class="px-hint">
+        👉 Arraste as máquinas ou use a barra abaixo para construir!
+      </div>
+
+      <div id="eng-backdrop" class="eng-backdrop hidden"></div>
+
+      <!-- AVATAR DO ENGENHEIRO (SEMI-REALISTA EM PIXEL ART) -->
+      <div id="engineer-guide" class="eng-guide mode-big hidden">
+        <div class="eng-avatar-box" title="Engenheiro de Automação">
+          <svg class="eng-svg" viewBox="0 0 64 64" shape-rendering="crispEdges">
+            <!-- Fundo estúdio sutil -->
+            <rect width="64" height="64" fill="#18202b"/>
+            <!-- Capacete Amarelo Sombreado -->
+            <rect x="18" y="6" width="28" height="4" fill="#fde047"/>
+            <rect x="14" y="10" width="36" height="8" fill="#fbbf24"/>
+            <rect x="28" y="6" width="8" height="12" fill="#fef08a"/>
+            <rect x="10" y="17" width="44" height="4" fill="#d97706"/>
+            <rect x="12" y="16" width="40" height="2" fill="#f59e0b"/>
+            <!-- Cabelo / Costeletas -->
+            <rect x="16" y="21" width="4" height="9" fill="#451a03"/>
+            <rect x="44" y="21" width="4" height="9" fill="#451a03"/>
+            <!-- Rosto com Sombreamento -->
+            <rect x="18" y="21" width="28" height="19" fill="#fdba74"/>
+            <rect x="18" y="21" width="28" height="3" fill="#ea9a53"/>
+            <rect x="15" y="27" width="3" height="7" fill="#f59e0b"/>
+            <rect x="46" y="27" width="3" height="7" fill="#f59e0b"/>
+            <!-- Sobrancelhas -->
+            <rect x="21" y="23" width="8" height="2" fill="#451a03"/>
+            <rect x="35" y="23" width="8" height="2" fill="#451a03"/>
+            <!-- Óculos de Segurança + Olhos -->
+            <rect x="19" y="25" width="12" height="7" fill="#bae6fd" stroke="#334155" stroke-width="1"/>
+            <rect x="33" y="25" width="12" height="7" fill="#bae6fd" stroke="#334155" stroke-width="1"/>
+            <rect x="30" y="27" width="4" height="2" fill="#334155"/>
+            <rect x="23" y="27" width="4" height="4" fill="#0f172a"/>
+            <rect x="37" y="27" width="4" height="4" fill="#0f172a"/>
+            <rect x="24" y="27" width="1.5" height="1.5" fill="#ffffff"/>
+            <rect x="38" y="27" width="1.5" height="1.5" fill="#ffffff"/>
+            <!-- Nariz -->
+            <rect x="30" y="31" width="4" height="3" fill="#e08e55"/>
+            <!-- Bigode e Sorriso -->
+            <rect x="25" y="35" width="14" height="2" fill="#78350f"/>
+            <rect x="27" y="37" width="10" height="2" fill="#ffffff"/>
+            <!-- Pescoço e Gola -->
+            <rect x="26" y="40" width="12" height="4" fill="#ea9a53"/>
+            <!-- Camisa Azul Industrial + Colete Laranja Alta Visibilidade -->
+            <rect x="12" y="44" width="40" height="20" fill="#1e3a8a"/>
+            <rect x="14" y="44" width="11" height="20" fill="#ea580c"/>
+            <rect x="39" y="44" width="11" height="20" fill="#ea580c"/>
+            <!-- Faixas Refletivas do Colete -->
+            <rect x="16" y="44" width="4" height="20" fill="#fde047"/>
+            <rect x="44" y="44" width="4" height="20" fill="#fde047"/>
+            <!-- Crachá / Rádio -->
+            <rect x="40" y="48" width="4" height="6" fill="#0f172a"/>
+            <rect x="25" y="44" width="14" height="20" fill="#1d4ed8"/>
+            <rect x="30" y="44" width="4" height="16" fill="#60a5fa"/>
+          </svg>
+          <div class="eng-name">ENG. AUTO</div>
+        </div>
+
+        <div class="eng-bubble">
+          <div class="eng-bubble-head">
+            <span id="tut-step-badge" class="tut-badge">LIÇÃO 1/4</span>
+            <strong id="tut-title" class="tut-title">Reflexividade</strong>
+            <button class="tut-close" onclick="toggleTutorial()" title="Sair do Tutorial (Modo Livre)">✕</button>
+          </div>
+          <p id="tut-desc" class="tut-desc"></p>
+          <div id="tut-action-box" class="tut-action-box"></div>
+          <div id="tut-status-msg" class="tut-status-msg"></div>
+          <div id="tut-nav" class="tut-nav"></div>
+        </div>
+      </div>
+
+      <svg id="factory-svg" class="px-svg" viewBox="0 0 1100 640" preserveAspectRatio="xMidYMid meet">
+        <defs>
+          <pattern id="pxTile" width="32" height="32" patternUnits="userSpaceOnUse">
+            <rect width="32" height="32" fill="#1e242c"/>
+            <rect x="0" y="0" width="32" height="1" fill="#28303b"/>
+            <rect x="0" y="0" width="1" height="32" fill="#28303b"/>
+            <rect x="14" y="14" width="3" height="3" fill="#252c36"/>
+          </pattern>
+          <pattern id="pxSector" width="160" height="160" patternUnits="userSpaceOnUse">
+            <rect width="160" height="160" fill="url(#pxTile)"/>
+            <path d="M 160 0 L 0 0 0 160" fill="none" stroke="#313b49" stroke-width="2"/>
+          </pattern>
+          <pattern id="hazard" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <rect width="8" height="16" fill="#d97706"/>
+            <rect x="8" width="8" height="16" fill="#111418"/>
+          </pattern>
+
+          <marker id="arrow-pipe" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 2 L 4 2 L 4 0 L 11 6 L 4 12 L 4 10 L 0 10 Z" fill="#38bdf8" stroke="#0f172a" stroke-width="1"/>
+          </marker>
+          <marker id="arrow-conv" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 5 1 L 11 6 L 5 11 L 0 11 L 5 6 Z" fill="#fbbf24" stroke="#111" stroke-width="1"/>
+          </marker>
+          <marker id="arrow-cable" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 4 L 6 4 L 6 1 L 12 6 L 6 11 L 6 8 L 0 8 Z" fill="#a3e635" stroke="#0f172a" stroke-width="1"/>
+          </marker>
+          <marker id="arrow-loop" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+            <path d="M 0 2 L 5 2 L 5 0 L 11 6 L 5 12 L 5 10 L 0 10 Z" fill="#34d399" stroke="#0f172a" stroke-width="1"/>
+          </marker>
+          <marker id="arrow-warn" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 6 1 L 12 6 L 6 11 L 0 11 Z" fill="#f87171" stroke="#450a0a" stroke-width="1"/>
+          </marker>
+          <marker id="arrow-ghost" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+            <path d="M 0 2 L 6 2 L 11 6 L 6 10 L 0 10 Z" fill="#c084fc"/>
+          </marker>
+        </defs>
+
+        <rect id="floor-bg" width="1100" height="640" fill="url(#pxSector)" />
+
+        <g id="scenery-layer" pointer-events="none">
+          <rect x="24" y="24" width="244" height="590" fill="#171d24" stroke="#334155" stroke-width="2"/>
+          <rect x="24" y="24" width="244" height="8" fill="url(#hazard)" opacity="0.75"/>
+          <text x="34" y="50" fill="#64748b" font-family="'Press Start 2P', monospace" font-size="8.5">SETOR 100 • INSUMOS</text>
+
+          <rect x="286" y="24" width="266" height="590" fill="#1c181d" stroke="#4c2d34" stroke-width="2"/>
+          <rect x="286" y="24" width="266" height="8" fill="url(#hazard)" opacity="0.85"/>
+          <text x="296" y="50" fill="#94a3b8" font-family="'Press Start 2P', monospace" font-size="8.5">SETOR 200 • REATOR</text>
+
+          <rect x="570" y="24" width="244" height="590" fill="#1b1a17" stroke="#473c24" stroke-width="2"/>
+          <rect x="570" y="24" width="244" height="8" fill="url(#hazard)" opacity="0.75"/>
+          <text x="580" y="50" fill="#64748b" font-family="'Press Start 2P', monospace" font-size="8.5">SETOR 300 • DECANTAÇÃO</text>
+
+          <rect x="832" y="24" width="244" height="590" fill="#151d1b" stroke="#244239" stroke-width="2"/>
+          <rect x="832" y="24" width="244" height="8" fill="url(#hazard)" opacity="0.75"/>
+          <text x="842" y="50" fill="#64748b" font-family="'Press Start 2P', monospace" font-size="8.5">SETOR 400 • B100 FINAL</text>
+
+          <rect x="24" y="540" width="1052" height="56" fill="#14181d" stroke="#2a323d" stroke-width="1"/>
+          <line x1="30" y1="568" x2="1070" y2="568" stroke="#475569" stroke-width="2" stroke-dasharray="14,10"/>
+          <text x="880" y="562" fill="#475569" font-family="JetBrains Mono" font-size="9" font-weight="700">VIA AGV-SAMPLER ➔</text>
+
+          <rect x="850" y="485" width="110" height="46" fill="#242c37" stroke="#475569" stroke-width="2"/>
+          <rect x="856" y="492" width="16" height="12" fill="#38bdf8" opacity="0.6"/>
+          <rect x="878" y="492" width="16" height="12" fill="#38bdf8" opacity="0.6"/>
+          <text x="905" y="522" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono" font-size="8.5" font-weight="700">SALA CLP / LAB</text>
+        </g>
+
+        <g id="ghost-layer"></g>
+        <g id="edges-layer"></g>
+        <g id="items-layer"></g>
+        <line id="preview-line" x1="0" y1="0" x2="0" y2="0" stroke="#fbbf24" stroke-width="4" stroke-dasharray="6,4" visibility="hidden" pointer-events="none"/>
+        <g id="nodes-layer"></g>
+      </svg>
+
+      <!-- HOTBAR ESTILO FACTORIO PIXEL -->
+      <div class="px-hotbar">
+        <button class="hot-btn active" data-tool="move" onclick="setTool('move', this)">
+          <span class="hot-icon">✋</span>
+          <span class="hot-lbl">Mover</span>
+        </button>
+        <button class="hot-btn" data-tool="add-node" onclick="setTool('add-node', this)">
+          <span class="hot-icon">🏭</span>
+          <span class="hot-lbl">+ Máquina</span>
+        </button>
+        <button class="hot-btn" data-tool="add-pipe" onclick="setTool('add-pipe', this)">
+          <span class="hot-icon">🛢️</span>
+          <span class="hot-lbl">+ Tubo</span>
+        </button>
+        <button class="hot-btn" data-tool="add-conveyor" onclick="setTool('add-conveyor', this)">
+          <span class="hot-icon">📦</span>
+          <span class="hot-lbl">+ Esteira</span>
+        </button>
+        <button class="hot-btn" data-tool="add-cable" onclick="setTool('add-cable', this)">
+          <span class="hot-icon">⚡</span>
+          <span class="hot-lbl">+ Cabo</span>
+        </button>
+        <button class="hot-btn" data-tool="toggle-loop" onclick="setTool('toggle-loop', this)">
+          <span class="hot-icon">🔄</span>
+          <span class="hot-lbl">Auto-Laço</span>
+        </button>
+        <button class="hot-btn hot-danger" data-tool="delete" onclick="setTool('delete', this)">
+          <span class="hot-icon">🗑️</span>
+          <span class="hot-lbl">Apagar</span>
+        </button>
+
+        <div class="hot-divider"></div>
+
+        <select id="new-node-type" class="px-select" title="Tipo da nova máquina">
+          <option value="tank">Tanque (TK)</option>
+          <option value="reactor">Reator (R)</option>
+          <option value="conveyor_station">Esteira (NaOH)</option>
+          <option value="separator">Decantador</option>
+          <option value="pump">Bomba (P)</option>
+        </select>
+      </div>
+    </main>
+
+    <!-- HUD LATERAL DIREITO -->
+    <aside class="px-hud">
+      <div class="hud-panel">
+        <div class="hud-title">📊 PROPRIEDADES DA RELAÇÃO</div>
+        <div class="prop-list">
+          <div class="prop-item" id="prop-reflexive" onclick="highlightIssue('reflexive')">
+            <div class="prop-head">
+              <span class="led" id="led-reflexive"></span>
+              <strong>Reflexiva</strong>
+              <span class="prop-formula">(a,a) ∈ R</span>
+            </div>
+            <div class="prop-detail" id="det-reflexive">—</div>
+          </div>
+
+          <div class="prop-item" id="prop-symmetric" onclick="highlightIssue('symmetric')">
+            <div class="prop-head">
+              <span class="led" id="led-symmetric"></span>
+              <strong>Simétrica</strong>
+              <span class="prop-formula">a→b ⇒ b→a</span>
+            </div>
+            <div class="prop-detail" id="det-symmetric">—</div>
+          </div>
+
+          <div class="prop-item" id="prop-antisymmetric" onclick="highlightIssue('antisymmetric')">
+            <div class="prop-head">
+              <span class="led" id="led-antisymmetric"></span>
+              <strong>Antissimétrica</strong>
+              <span class="prop-formula">sem a↔b</span>
+            </div>
+            <div class="prop-detail" id="det-antisymmetric">—</div>
+          </div>
+
+          <div class="prop-item" id="prop-transitive" onclick="highlightIssue('transitive')">
+            <div class="prop-head">
+              <span class="led" id="led-transitive"></span>
+              <strong>Transitiva</strong>
+              <span class="prop-formula">a→b→c ⇒ a→c</span>
+            </div>
+            <div class="prop-detail" id="det-transitive">—</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-panel">
+        <div class="hud-title">🏷️ CLASSIFICAÇÃO &amp; ATALHOS</div>
+        <div id="class-box" class="class-box"></div>
+        <div class="hud-btn-grid">
+          <button id="btn-loop-all" class="px-btn px-btn-sm" onclick="addAllSelfLoops()">🔄 Auto-Laço Todos</button>
+          <button id="btn-ghost" class="px-btn px-btn-sm" onclick="toggleGhostTransitive()">👻 Ver Faltantes</button>
+          <button id="btn-warshall" class="px-btn px-btn-sm px-btn-amber" onclick="applyTransitiveClosure()">⚡ Fecho Warshall</button>
+          <button id="btn-total" class="px-btn px-btn-sm px-btn-green" onclick="makeTotalOrder()">📏 Ordem Total</button>
+        </div>
+      </div>
+
+      <div class="hud-panel">
+        <div class="hud-title">🔢 MATRIZ M<sub>R</sub> (<span id="stats-counts">0 nós • 0 arestas</span>)</div>
+        <div id="matrix-container" class="matrix-container"></div>
+      </div>
+
+      <div class="hud-panel">
+        <div class="hud-title">🔍 INSPETOR</div>
+        <div id="inspector-box" class="inspector-box">Passe o mouse ou clique em uma máquina ou conexão.</div>
+      </div>
+
+      <div class="hud-credits">
+        🎨 Design elaborado por <strong>Igor Fantucci</strong><br>
+        <span>ECAA08 Automática • Planta de Biodiesel (Grupo 5)</span>
+      </div>
+    </aside>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
