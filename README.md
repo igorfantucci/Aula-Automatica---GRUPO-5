@@ -1,10 +1,12 @@
 # Indústria Escolhida: Produção de Biodiesel (Transesterificação em Batelada)
 
-## 🌐 Simulador SCADA em Operação (GitHub Pages)
+> 🎮 **JOGUE AGORA — BIODIESEL FACTORY (Etapa 04 • Relações em Pixel-Art):**  
+> 👉 **[CLIQUE AQUI PARA JOGAR NO NAVEGADOR (GitHub Pages)](https://igorfantucci.github.io/Aula-Automatica---GRUPO-5/etapa-04-relacoes/)**
 
-Acesse o sistema supervisório integrado das **Etapas 01, 02 e 03** diretamente pelo navegador (via GitHub Pages):
+## 🌐 Simuladores em Operação (GitHub Pages)
 
-👉 **[Abrir Simulador SCADA-Core v3.0 (GitHub Pages)](https://igorfantucci.github.io/Aula-Automatica---GRUPO-5/)**
+* 🎮 **[BIODIESEL FACTORY — Simulador/Jogo de Relações (Etapa 04)](https://igorfantucci.github.io/Aula-Automatica---GRUPO-5/etapa-04-relacoes/)**
+* 🖥️ **[Simulador SCADA-Core v3.0 — Etapas 01, 02 e 03 (GitHub Pages)](https://igorfantucci.github.io/Aula-Automatica---GRUPO-5/)**
 
 > *(Nota: no repositório do GitHub, clicar diretamente em `index.html` exibe o código-fonte. Para executar localmente no PC, baixe o repositório e abra o arquivo [`index.html`](./index.html) no seu navegador.)*
 

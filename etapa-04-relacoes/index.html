@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BIODIESEL FACTORY | Jogo de Relações — Grupo 5</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- MENU INICIAL DO JOGO (2 OPÇÕES PRINCIPAIS -> SUBMENUS COM DESBLOQUEIO) -->
+  <div id="start-menu" class="start-menu">
+    <div class="menu-card">
+      <div class="menu-header">
+        <div class="menu-badge">ECAA08 • GRUPO 5 • PLANTA DE BIODIESEL</div>
+        <h1 class="menu-title">⚙️ BIODIESEL FACTORY</h1>
+        <p class="menu-sub">Simulador Gráfico de Relações da Planta (Estilo Factorio)</p>
+      </div>
+
+      <!-- TELA 1: ESCOLHA ENTRE TUTORIAL OU MODO MISSÃO -->
+      <div id="menu-main-view" class="menu-main-choice">
+        <button class="menu-big-btn menu-big-tut" onclick="showSubMenu('tutorial')">
+          <span class="mb-icon">📚</span>
+          <div>
+            <strong>MODO TUTORIAL</strong>
+            <small>Aprenda passo a passo com o Robô CL-P8 (4 Lições)</small>
+          </div>
+        </button>
+        <button class="menu-big-btn menu-big-mis" onclick="showSubMenu('mission')">
+          <span class="mb-icon">🚨</span>
+          <div>
+            <strong>MODO MISSÃO</strong>
+            <small>Resolva 5 problemas reais andando pela fábrica</small>
+          </div>
+        </button>
+      </div>
+
+      <!-- TELA 2A: SUBMENU DO TUTORIAL -->
+      <div id="menu-tut-view" class="hidden">
+        <div class="menu-sub-bar">
+          <button class="px-btn px-btn-sm" onclick="showSubMenu('main')">◀ Voltar ao Menu</button>
+          <span class="menu-section-lbl">📚 LIÇÕES DO TUTORIAL (DESBLOQUEIO PROGRESSIVO)</span>
+        </div>
+        <div id="menu-tut-grid" class="menu-grid"></div>
+      </div>
+
+      <!-- TELA 2B: SUBMENU DAS MISSÕES -->
+      <div id="menu-mis-view" class="hidden">
+        <div class="menu-sub-bar">
+          <button class="px-btn px-btn-sm" onclick="showSubMenu('main')">◀ Voltar ao Menu</button>
+          <span class="menu-section-lbl">🚨 MISSÕES DA FÁBRICA (DESBLOQUEIO PROGRESSIVO)</span>
+        </div>
+        <div id="menu-mis-grid" class="menu-grid"></div>
+      </div>
+
+      <div class="menu-footer">
+        <label class="menu-fs-opt">
+          <input type="checkbox" id="chk-auto-fullscreen" checked>
+          <span>⛶ Entrar em Tela Cheia automaticamente</span>
+        </label>
+        <div class="menu-credits">🎨 Design elaborado por <strong>Igor Fantucci</strong> • ECAA08 Automática (Grupo 5)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOJA DO DEPÓSITO (ESTANTES + ROBÔ ALMOXARIFE) -->
+  <div id="depot-shop-modal" class="shop-modal hidden">
+    <div class="shop-card">
+      <div class="shop-header">
+        <span>🏭 ALMOXARIFADO DA PLANTA — ESTANTE DE EQUIPAMENTOS</span>
+        <button class="tut-close" onclick="closeDepotShop()">✕</button>
+      </div>
+      <div class="shop-keeper-row">
+        <svg viewBox="0 0 48 48" width="68" height="68" shape-rendering="crispEdges" class="shop-keeper-svg">
+          <rect width="48" height="48" fill="#141b24"/>
+          <rect x="22" y="2" width="4" height="6" fill="#64748b"/>
+          <rect x="20" y="1" width="8" height="3" fill="#fbbf24"/>
+          <rect x="10" y="8" width="28" height="18" fill="#475569" stroke="#0f172a" stroke-width="2"/>
+          <rect x="14" y="13" width="20" height="8" fill="#0f172a"/>
+          <rect x="16" y="15" width="5" height="4" fill="#fbbf24"/>
+          <rect x="27" y="15" width="5" height="4" fill="#fbbf24"/>
+          <rect x="8" y="28" width="32" height="18" fill="#78350f" stroke="#0f172a" stroke-width="2"/>
+          <rect x="0" y="34" width="48" height="14" fill="#92400e" stroke="#0f172a" stroke-width="2"/>
+        </svg>
+        <div class="shop-keeper-bubble">
+          <strong>ROBÔ ALMOXARIFE MK-II:</strong><br>
+          "Bem-vindo ao Depósito, Engenheiro! Escolha na estante abaixo qual máquina você quer levar na mão (🎒) para instalar na fábrica."
+        </div>
+      </div>
+      <div id="shop-shelves" class="shop-shelves"></div>
+    </div>
+  </div>
+
+  <!-- CRÉDITOS ESTILO STAR WARS AO TERMINAR O TUTORIAL -->
+  <div id="credits-crawl-overlay" class="sw-overlay hidden">
+    <div class="sw-stars"></div>
+    <div class="sw-fade-top"></div>
+    <div class="sw-stage">
+      <div id="sw-crawl-content" class="sw-crawl">
+        <p class="sw-ep">EPISÓDIO IV — MÓDULO DE RELAÇÕES</p>
+        <h1 class="sw-logo">BIODIESEL<br>FACTORY</h1>
+        <p class="sw-sub">SCADA-Core Automática • Simulador Gráfico de Relações</p>
+        <p>Você dominou os fundamentos de Relações Binárias: Reflexividade, Simetria, Antissimetria, Transitividade (Algoritmo de Warshall), Ordem Parcial e Ordem Total na Planta de Produção de Biodiesel.</p>
+        <p class="sw-heading">EQUIPE DE ENGENHARIA (GRUPO 5)</p>
+        <p class="sw-names">
+          ANDRE SANTOS CRUZ<br><br>
+          GABRIEL HENRIQUE PEDRO AZEVEDO<br><br>
+          IGOR FANTUCCI DE MATTOS TEIXEIRA<br><br>
+          VITORIA STEFANE BARBOSA DE MELO
+        </p>
+        <p class="sw-heading">AGRADECIMENTOS ESPECIAIS</p>
+        <p>Ao Professor<br><strong>CARLOS HENRIQUE VALERIO DE MORAES</strong><br>Disciplina de ECAA08 — Automática (UNIFEI • 2026.2)</p>
+        <p>Pela orientação, desafios práticos e incentivo à integração entre Matemática Discreta e Automação Industrial.</p>
+        <p class="sw-heading">AGORA A FÁBRICA PRECISA DE VOCÊ!</p>
+        <p>Prepare-se para resolver as 5 Missões Reais no Modo Missão...</p>
+      </div>
+    </div>
+    <div class="sw-controls">
+      <button class="px-btn px-btn-amber" onclick="closeCreditsToMission()">🚨 Ir para Modo Missão</button>
+      <button class="px-btn" onclick="closeCreditsToMenu()">🏠 Menu Principal</button>
+    </div>
+  </div>
+
+  <!-- SETA GRANDE ANIMADA INDICANDO EXATAMENTE ONDE CLICAR -->
+  <div id="big-pointer" class="big-pointer hidden" aria-hidden="true">
+    <div class="pointer-label">CLIQUE AQUI!</div>
+    <div class="pointer-arrow">⬇</div>
+  </div>
+
+  <!-- TOPBAR ESTILO GAME PIXEL INDUSTRIAL -->
+  <header class="px-topbar">
+    <div class="px-brand">
+      <div class="px-logo">⚙️</div>
+      <div>
+        <div class="px-title">BIODIESEL FACTORY • RELAÇÕES</div>
+        <div class="px-sub">Grupo 5 • Conecte máquinas reais com Tubos, Esteiras e Cabos</div>
+      </div>
+    </div>
+
+    <div class="px-top-actions">
+      <div id="classification-pill" class="px-status-badge">ANALISANDO...</div>
+      <button id="btn-player-mode" class="px-btn px-btn-green" onclick="togglePlayerMode()" title="Exigir andar até a máquina (WASD / Setas)">🚶 Personagem: ON</button>
+      <button id="btn-sound" class="px-btn" onclick="toggleSound()" title="Ligar/Desligar Efeitos Sonoros 8-bit">🔊 Som: ON</button>
+      <button id="btn-menu" class="px-btn" onclick="openStartMenu()">🏠 Menu</button>
+      <button id="btn-tutorial" class="px-btn px-btn-amber" onclick="toggleTutorial()">🤖 Robô Guia</button>
+      <button id="btn-fullscreen" class="px-btn" onclick="toggleFullscreen()">⛶ Tela Cheia</button>
+      <button id="btn-reset" class="px-btn" onclick="resetPlantPreset()">🏭 Padrão</button>
+      <button id="btn-clear" class="px-btn px-btn-red" onclick="clearAll()">🧹 Limpar</button>
+    </div>
+  </header>
+
+  <div class="px-workspace">
+    <!-- COLUNA PRINCIPAL: ÁREA DO JOGO + BARRA INFERIOR DO ROBÔ (FORA DA CENA!) -->
+    <div class="px-main-col">
+      <main class="px-viewport">
+        <div id="mode-hint" class="px-hint">
+          👉 Arraste as máquinas ou use a barra abaixo para construir!
+        </div>
+
+        <div id="eng-backdrop" class="eng-backdrop hidden"></div>
+
+      <svg id="factory-svg" class="px-svg" viewBox="0 0 1100 640" preserveAspectRatio="xMidYMid meet">
+        <defs>
+          <pattern id="pxTile" width="32" height="32" patternUnits="userSpaceOnUse">
+            <rect width="32" height="32" fill="#1e242c"/>
+            <rect x="0" y="0" width="32" height="1" fill="#28303b"/>
+            <rect x="0" y="0" width="1" height="32" fill="#28303b"/>
+            <rect x="14" y="14" width="3" height="3" fill="#252c36"/>
+          </pattern>
+          <pattern id="pxSector" width="160" height="160" patternUnits="userSpaceOnUse">
+            <rect width="160" height="160" fill="url(#pxTile)"/>
+            <path d="M 160 0 L 0 0 0 160" fill="none" stroke="#313b49" stroke-width="2"/>
+          </pattern>
+          <pattern id="hazard" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <rect width="8" height="16" fill="#d97706"/>
+            <rect x="8" width="8" height="16" fill="#111418"/>
+          </pattern>
+
+          <marker id="arrow-pipe" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 2 L 4 2 L 4 0 L 11 6 L 4 12 L 4 10 L 0 10 Z" fill="#38bdf8" stroke="#0f172a" stroke-width="1"/>
+          </marker>
+          <marker id="arrow-conv" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 5 1 L 11 6 L 5 11 L 0 11 L 5 6 Z" fill="#fbbf24" stroke="#111" stroke-width="1"/>
+          </marker>
+          <marker id="arrow-cable" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 4 L 6 4 L 6 1 L 12 6 L 6 11 L 6 8 L 0 8 Z" fill="#a3e635" stroke="#0f172a" stroke-width="1"/>
+          </marker>
+          <marker id="arrow-loop" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+            <path d="M 0 2 L 5 2 L 5 0 L 11 6 L 5 12 L 5 10 L 0 10 Z" fill="#34d399" stroke="#0f172a" stroke-width="1"/>
+          </marker>
+          <marker id="arrow-warn" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 6 1 L 12 6 L 6 11 L 0 11 Z" fill="#f87171" stroke="#450a0a" stroke-width="1"/>
+          </marker>
+          <marker id="arrow-ghost" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+            <path d="M 0 2 L 6 2 L 11 6 L 6 10 L 0 10 Z" fill="#c084fc"/>
+          </marker>
+        </defs>
+
+        <rect id="floor-bg" width="1100" height="640" fill="url(#pxSector)" />
+
+        <g id="scenery-layer" pointer-events="none">
+          <rect x="24" y="24" width="244" height="590" fill="#171d24" stroke="#334155" stroke-width="2"/>
+          <rect x="24" y="24" width="244" height="8" fill="url(#hazard)" opacity="0.75"/>
+          <text x="34" y="50" fill="#64748b" font-family="'Press Start 2P', monospace" font-size="8.5">SETOR 100 • INSUMOS</text>
+
+          <rect x="286" y="24" width="266" height="590" fill="#1c181d" stroke="#4c2d34" stroke-width="2"/>
+          <rect x="286" y="24" width="266" height="8" fill="url(#hazard)" opacity="0.85"/>
+          <text x="296" y="50" fill="#94a3b8" font-family="'Press Start 2P', monospace" font-size="8.5">SETOR 200 • REATOR</text>
+
+          <rect x="570" y="24" width="244" height="590" fill="#1b1a17" stroke="#473c24" stroke-width="2"/>
+          <rect x="570" y="24" width="244" height="8" fill="url(#hazard)" opacity="0.75"/>
+          <text x="580" y="50" fill="#64748b" font-family="'Press Start 2P', monospace" font-size="8.5">SETOR 300 • DECANTAÇÃO</text>
+
+          <rect x="832" y="24" width="244" height="590" fill="#151d1b" stroke="#244239" stroke-width="2"/>
+          <rect x="832" y="24" width="244" height="8" fill="url(#hazard)" opacity="0.75"/>
+          <text x="842" y="50" fill="#64748b" font-family="'Press Start 2P', monospace" font-size="8.5">SETOR 400 • B100 FINAL</text>
+
+          <rect x="24" y="540" width="1052" height="56" fill="#14181d" stroke="#2a323d" stroke-width="1"/>
+          <line x1="30" y1="568" x2="1070" y2="568" stroke="#475569" stroke-width="2" stroke-dasharray="14,10"/>
+          <text x="880" y="562" fill="#475569" font-family="JetBrains Mono" font-size="9" font-weight="700">VIA AGV-SAMPLER ➔</text>
+
+          <!-- Depósito de Máquinas (Almoxarifado para pegar máquinas no inventário) -->
+          <rect x="32" y="534" width="136" height="58" fill="#272219" stroke="#f59e0b" stroke-width="2"/>
+          <rect x="32" y="534" width="136" height="7" fill="url(#hazard)"/>
+          <text x="100" y="558" text-anchor="middle" fill="#fbbf24" font-family="'Press Start 2P', monospace" font-size="7.5">DEPÓSITO</text>
+          <text x="100" y="574" text-anchor="middle" fill="#cbd5e1" font-family="JetBrains Mono" font-size="8.5" font-weight="700">[E] Pegar Máquina</text>
+
+          <rect x="850" y="485" width="110" height="46" fill="#242c37" stroke="#475569" stroke-width="2"/>
+          <rect x="856" y="492" width="16" height="12" fill="#38bdf8" opacity="0.6"/>
+          <rect x="878" y="492" width="16" height="12" fill="#38bdf8" opacity="0.6"/>
+          <text x="905" y="522" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono" font-size="8.5" font-weight="700">SALA CLP / LAB</text>
+        </g>
+
+        <!-- CENÁRIO EXPANDIDO DA FÁBRICA (MODO MISSÃO AMONG-US 2200x1280) -->
+        <g id="mission-scenery-layer" class="hidden" pointer-events="none">
+          <rect x="0" y="0" width="2200" height="1280" fill="url(#pxSector)"/>
+
+          <!-- SALA 1: SETOR 100 • RECEBIMENTO & INSUMOS (24..680, 24..530) -->
+          <rect x="24" y="24" width="656" height="506" fill="#161d26" stroke="#334155" stroke-width="3"/>
+          <rect x="24" y="24" width="656" height="10" fill="url(#hazard)" opacity="0.8"/>
+          <text x="46" y="60" fill="#38bdf8" font-family="'Press Start 2P', monospace" font-size="11">SETOR 100 • RECEBIMENTO &amp; INSUMOS</text>
+          <!-- Tambores pixel-art de Óleo e Metanol + Paletes + Caminhão Doca -->
+          <g shape-rendering="crispEdges">
+            <!-- Palete madeira + 3 tambores azuis (Metanol) -->
+            <rect x="44" y="84" width="76" height="46" fill="#78350f" stroke="#0b0d11" stroke-width="2"/>
+            <rect x="48" y="88" width="20" height="36" fill="#0284c7" stroke="#0b0d11" stroke-width="1.5"/>
+            <rect x="52" y="92" width="12" height="4" fill="#7dd3fc"/>
+            <rect x="72" y="88" width="20" height="36" fill="#0284c7" stroke="#0b0d11" stroke-width="1.5"/>
+            <rect x="76" y="92" width="12" height="4" fill="#7dd3fc"/>
+            <rect x="96" y="88" width="20" height="36" fill="#0284c7" stroke="#0b0d11" stroke-width="1.5"/>
+            <!-- Palete + tambores amarelos (Óleo Vegetal) -->
+            <rect x="44" y="142" width="76" height="44" fill="#78350f" stroke="#0b0d11" stroke-width="2"/>
+            <rect x="48" y="146" width="20" height="34" fill="#d97706" stroke="#0b0d11" stroke-width="1.5"/>
+            <rect x="52" y="150" width="12" height="4" fill="#fde047"/>
+            <rect x="72" y="146" width="20" height="34" fill="#d97706" stroke="#0b0d11" stroke-width="1.5"/>
+            <!-- Painel de válvulas na parede superior -->
+            <rect x="520" y="42" width="90" height="24" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+            <circle cx="540" cy="54" r="6" fill="#ef4444" stroke="#0b0d11" stroke-width="1.5"/>
+            <circle cx="565" cy="54" r="6" fill="#22c55e" stroke="#0b0d11" stroke-width="1.5"/>
+            <circle cx="590" cy="54" r="6" fill="#fbbf24" stroke="#0b0d11" stroke-width="1.5"/>
+            <!-- Ralo de drenagem industrial -->
+            <rect x="290" y="290" width="60" height="32" fill="#0f172a" stroke="#334155" stroke-width="2"/>
+            <line x1="300" y1="292" x2="300" y2="320" stroke="#334155" stroke-width="3"/>
+            <line x1="315" y1="292" x2="315" y2="320" stroke="#334155" stroke-width="3"/>
+            <line x1="330" y1="292" x2="330" y2="320" stroke="#334155" stroke-width="3"/>
+            <line x1="345" y1="292" x2="345" y2="320" stroke="#334155" stroke-width="3"/>
+            <!-- Doca com Caminhão-Tanque Pixel-Art -->
+            <rect x="42" y="410" width="160" height="84" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+            <rect x="50" y="426" width="94" height="34" rx="4" fill="#cbd5e1" stroke="#0b0d11" stroke-width="2"/>
+            <rect x="56" y="432" width="82" height="8" fill="#38bdf8"/>
+            <rect x="146" y="432" width="32" height="28" fill="#ea580c" stroke="#0b0d11" stroke-width="2"/>
+            <rect x="158" y="436" width="14" height="10" fill="#bae6fd"/>
+            <circle cx="68" cy="462" r="7" fill="#0f172a" stroke="#64748b" stroke-width="2"/>
+            <circle cx="122" cy="462" r="7" fill="#0f172a" stroke="#64748b" stroke-width="2"/>
+            <circle cx="164" cy="462" r="7" fill="#0f172a" stroke="#64748b" stroke-width="2"/>
+            <text x="122" y="486" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono" font-size="9" font-weight="700">DOCA DE ÓLEO</text>
+          </g>
+
+          <!-- SALA 2: SETOR 200 • ALA DO REATOR (704..1476, 24..530) -->
+          <rect x="704" y="24" width="772" height="506" fill="#1f171b" stroke="#5c2d38" stroke-width="3"/>
+          <rect x="704" y="24" width="772" height="10" fill="url(#hazard)" opacity="0.85"/>
+          <text x="728" y="60" fill="#f87171" font-family="'Press Start 2P', monospace" font-size="11">SETOR 200 • ALA DO REATOR</text>
+          <g shape-rendering="crispEdges">
+            <!-- Grade metálica + passarela amarela (catwalk) -->
+            <rect x="860" y="130" width="460" height="300" fill="#261b20" stroke="#7f1d1d" stroke-width="2" stroke-dasharray="8 6"/>
+            <rect x="850" y="122" width="480" height="8" fill="#b45309" stroke="#0b0d11" stroke-width="1"/>
+            <rect x="850" y="430" width="480" height="8" fill="#b45309" stroke="#0b0d11" stroke-width="1"/>
+            <!-- Manômetros na parede -->
+            <rect x="1160" y="40" width="90" height="28" fill="#18181b" stroke="#52525b" stroke-width="2"/>
+            <circle cx="1182" cy="54" r="8" fill="#e2e8f0" stroke="#0b0d11" stroke-width="1.5"/>
+            <line x1="1182" y1="54" x2="1187" y2="49" stroke="#ef4444" stroke-width="2"/>
+            <circle cx="1210" cy="54" r="8" fill="#e2e8f0" stroke="#0b0d11" stroke-width="1.5"/>
+            <line x1="1210" y1="54" x2="1205" y2="48" stroke="#0f172a" stroke-width="2"/>
+            <circle cx="1236" cy="54" r="5" fill="#f59e0b"/>
+            <!-- Extintor de incêndio vermelho -->
+            <rect x="722" y="96" width="14" height="26" fill="#dc2626" stroke="#0b0d11" stroke-width="1.5"/>
+            <rect x="725" y="90" width="8" height="6" fill="#0f172a"/>
+            <!-- Painel Vapor -->
+            <rect x="730" y="420" width="128" height="68" fill="#18181b" stroke="#52525b" stroke-width="2"/>
+            <rect x="742" y="430" width="30" height="18" fill="#0f172a" stroke="#ef4444" stroke-width="1"/>
+            <rect x="780" y="430" width="66" height="18" fill="#0f172a" stroke="#f59e0b" stroke-width="1"/>
+            <text x="794" y="476" text-anchor="middle" fill="#a1a1aa" font-family="JetBrains Mono" font-size="9" font-weight="700">PAINEL VAPOR</text>
+          </g>
+
+          <!-- SALA 3: SETOR 300/400 • PURIFICAÇÃO & B100 (1500..2176, 24..530) -->
+          <rect x="1500" y="24" width="676" height="506" fill="#151f1c" stroke="#264b3f" stroke-width="3"/>
+          <rect x="1500" y="24" width="676" height="10" fill="url(#hazard)" opacity="0.8"/>
+          <text x="1524" y="60" fill="#34d399" font-family="'Press Start 2P', monospace" font-size="11">SETOR 300/400 • PURIFICAÇÃO &amp; B100</text>
+          <g shape-rendering="crispEdges">
+            <!-- Paletes de bombonas verdes de Biodiesel B100 -->
+            <rect x="1526" y="412" width="90" height="52" fill="#78350f" stroke="#0b0d11" stroke-width="2"/>
+            <rect x="1532" y="418" width="22" height="38" fill="#10b981" stroke="#0b0d11" stroke-width="1.5"/>
+            <rect x="1558" y="418" width="22" height="38" fill="#10b981" stroke="#0b0d11" stroke-width="1.5"/>
+            <rect x="1584" y="418" width="22" height="38" fill="#10b981" stroke="#0b0d11" stroke-width="1.5"/>
+            <!-- Bancada de Qualidade B100 -->
+            <rect x="1526" y="88" width="84" height="40" fill="#1e293b" stroke="#34d399" stroke-width="2"/>
+            <rect x="1536" y="96" width="14" height="22" fill="#34d399" opacity="0.8"/>
+            <rect x="1556" y="96" width="14" height="22" fill="#fbbf24" opacity="0.8"/>
+            <rect x="1576" y="96" width="24" height="22" fill="#0f172a" stroke="#38bdf8" stroke-width="1"/>
+            <!-- Doca Expedição B100 -->
+            <rect x="1954" y="412" width="196" height="78" fill="#11241e" stroke="#10b981" stroke-width="2"/>
+            <text x="2052" y="478" text-anchor="middle" fill="#6ee7b7" font-family="JetBrains Mono" font-size="9" font-weight="700">EXPEDIÇÃO B100</text>
+          </g>
+
+          <!-- CORREDOR CENTRAL LOGÍSTICO (24..2176, 554..726) -->
+          <rect x="24" y="554" width="2152" height="172" fill="#13171d" stroke="#2d3748" stroke-width="2"/>
+          <line x1="40" y1="640" x2="2160" y2="640" stroke="#475569" stroke-width="3" stroke-dasharray="20 14"/>
+          <rect x="24" y="554" width="2152" height="6" fill="url(#hazard)" opacity="0.5"/>
+          <rect x="24" y="720" width="2152" height="6" fill="url(#hazard)" opacity="0.5"/>
+          <!-- Faixas de pedestres pixel-art em frente às portas -->
+          <g fill="#cbd5e1" opacity="0.22">
+            <rect x="310" y="564" width="100" height="8"/><rect x="310" y="580" width="100" height="8"/>
+            <rect x="1040" y="564" width="100" height="8"/><rect x="1040" y="580" width="100" height="8"/>
+            <rect x="1790" y="564" width="100" height="8"/><rect x="1790" y="580" width="100" height="8"/>
+          </g>
+          <text x="1090" y="616" text-anchor="middle" fill="#64748b" font-family="'Press Start 2P', monospace" font-size="10">CORREDOR LOGÍSTICO CENTRAL • VIA AGV-SAMPLER</text>
+
+          <!-- SALA 4: ALMOXARIFADO / DEPÓSITO (24..680, 750..1256) -->
+          <rect x="24" y="750" width="656" height="506" fill="#1d1a14" stroke="#78350f" stroke-width="3"/>
+          <rect x="24" y="750" width="656" height="10" fill="url(#hazard)" opacity="0.85"/>
+          <text x="46" y="786" fill="#fbbf24" font-family="'Press Start 2P', monospace" font-size="11">ALMOXARIFADO • DEPÓSITO</text>
+          <g shape-rendering="crispEdges">
+            <!-- Estantes cheias de peças coloridas -->
+            <rect x="46" y="818" width="190" height="38" fill="#451a03" stroke="#d97706" stroke-width="2"/>
+            <rect x="54" y="824" width="24" height="24" fill="#38bdf8" stroke="#0b0d11" stroke-width="1"/>
+            <rect x="86" y="824" width="24" height="24" fill="#f87171" stroke="#0b0d11" stroke-width="1"/>
+            <rect x="118" y="824" width="24" height="24" fill="#34d399" stroke="#0b0d11" stroke-width="1"/>
+            <rect x="150" y="824" width="34" height="24" fill="#fbbf24" stroke="#0b0d11" stroke-width="1"/>
+            <rect x="46" y="868" width="190" height="38" fill="#451a03" stroke="#d97706" stroke-width="2"/>
+            <rect x="54" y="874" width="32" height="24" fill="#c084fc" stroke="#0b0d11" stroke-width="1"/>
+            <rect x="94" y="874" width="28" height="24" fill="#94a3b8" stroke="#0b0d11" stroke-width="1"/>
+            <!-- Empilhadeira Pixel-Art estacionada -->
+            <rect x="480" y="840" width="64" height="42" fill="#f59e0b" stroke="#0b0d11" stroke-width="2"/>
+            <rect x="492" y="846" width="26" height="24" fill="#1e293b" stroke="#0b0d11" stroke-width="1.5"/>
+            <rect x="544" y="832" width="8" height="54" fill="#475569" stroke="#0b0d11" stroke-width="1.5"/>
+            <rect x="552" y="874" width="28" height="6" fill="#94a3b8" stroke="#0b0d11" stroke-width="1"/>
+            <circle cx="494" cy="884" r="8" fill="#0f172a" stroke="#64748b" stroke-width="2"/>
+            <circle cx="532" cy="884" r="8" fill="#0f172a" stroke="#64748b" stroke-width="2"/>
+            <!-- Caixas & Peças -->
+            <rect x="470" y="1090" width="160" height="90" fill="#292524" stroke="#78716c" stroke-width="2"/>
+            <rect x="482" y="1100" width="36" height="30" fill="#a16207" stroke="#0b0d11" stroke-width="1.5"/>
+            <rect x="524" y="1100" width="36" height="30" fill="#854d0e" stroke="#0b0d11" stroke-width="1.5"/>
+            <text x="550" y="1164" text-anchor="middle" fill="#a8a29e" font-family="JetBrains Mono" font-size="10" font-weight="700">CAIXAS &amp; PEÇAS</text>
+          </g>
+          <!-- Balcão interativo do Depósito em (220, 1020) -->
+          <rect x="140" y="984" width="160" height="72" fill="#272219" stroke="#f59e0b" stroke-width="3"/>
+          <rect x="140" y="984" width="160" height="9" fill="url(#hazard)"/>
+          <text x="220" y="1014" text-anchor="middle" fill="#fbbf24" font-family="'Press Start 2P', monospace" font-size="9">DEPÓSITO</text>
+          <text x="220" y="1036" text-anchor="middle" fill="#fde68a" font-family="JetBrains Mono" font-size="10" font-weight="700">[E] Pegar Máquina</text>
+
+          <!-- SALA 5: CASA DE BOMBAS & CALDEIRA (704..1476, 750..1256) -->
+          <rect x="704" y="750" width="772" height="506" fill="#171b22" stroke="#3b4252" stroke-width="3"/>
+          <rect x="704" y="750" width="772" height="10" fill="url(#hazard)" opacity="0.75"/>
+          <text x="728" y="786" fill="#94a3b8" font-family="'Press Start 2P', monospace" font-size="11">CASA DE BOMBAS &amp; CALDEIRA</text>
+          <g shape-rendering="crispEdges">
+            <rect x="760" y="840" width="230" height="120" fill="#1e293b" stroke="#475569" stroke-width="3"/>
+            <!-- Chaminés & tubulações da caldeira -->
+            <rect x="780" y="814" width="28" height="26" fill="#334155" stroke="#0b0d11" stroke-width="2"/>
+            <rect x="830" y="814" width="28" height="26" fill="#334155" stroke="#0b0d11" stroke-width="2"/>
+            <text x="875" y="948" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono" font-size="10" font-weight="700">CALDEIRA AUXILIAR</text>
+            <!-- Quadro de disjuntores elétricos -->
+            <rect x="760" y="1040" width="150" height="90" fill="#0f172a" stroke="#fbbf24" stroke-width="2"/>
+            <rect x="774" y="1054" width="24" height="32" fill="#334155"/>
+            <rect x="808" y="1054" width="24" height="32" fill="#334155"/>
+            <rect x="842" y="1054" width="24" height="32" fill="#334155"/>
+            <text x="835" y="1116" text-anchor="middle" fill="#fbbf24" font-family="JetBrains Mono" font-size="9" font-weight="700">QUADRO FORÇA 380V</text>
+          </g>
+
+          <!-- SALA 6: SALA DE CONTROLE CLP & LAB (1500..2176, 750..1256) -->
+          <rect x="1500" y="750" width="676" height="506" fill="#121c26" stroke="#1e40af" stroke-width="3"/>
+          <rect x="1500" y="750" width="676" height="10" fill="url(#hazard)" opacity="0.75"/>
+          <text x="1524" y="786" fill="#60a5fa" font-family="'Press Start 2P', monospace" font-size="11">SALA DE CONTROLE CLP &amp; LAB</text>
+          <g shape-rendering="crispEdges">
+            <!-- Racks de Servidores -->
+            <rect x="1540" y="840" width="70" height="160" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+            <rect x="1630" y="840" width="70" height="160" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+            <!-- Bancada SCADA + Monitores -->
+            <rect x="1740" y="970" width="240" height="80" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+            <rect x="1760" y="948" width="52" height="28" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+            <rect x="1766" y="954" width="40" height="16" fill="#0284c7"/>
+            <rect x="1828" y="948" width="52" height="28" fill="#0f172a" stroke="#34d399" stroke-width="2"/>
+            <rect x="1834" y="954" width="40" height="16" fill="#059669"/>
+            <rect x="1896" y="948" width="52" height="28" fill="#0f172a" stroke="#fbbf24" stroke-width="2"/>
+            <text x="1860" y="1028" text-anchor="middle" fill="#bae6fd" font-family="JetBrains Mono" font-size="10" font-weight="700">CONSOLE SCADA-CORE</text>
+            <!-- Mesa do Laboratório com Frascos + Microscópio + Cafeteira -->
+            <rect x="1540" y="1120" width="240" height="70" fill="#1e293b" stroke="#64748b" stroke-width="2"/>
+            <polygon points="1566,1155 1554,1175 1578,1175" fill="#22c55e" stroke="#0b0d11" stroke-width="1.5"/>
+            <polygon points="1600,1155 1588,1175 1612,1175" fill="#38bdf8" stroke="#0b0d11" stroke-width="1.5"/>
+            <rect x="1636" y="1144" width="16" height="30" fill="#cbd5e1" stroke="#0b0d11" stroke-width="1.5"/>
+            <rect x="1720" y="1142" width="28" height="34" fill="#334155" stroke="#0b0d11" stroke-width="1.5"/>
+            <rect x="1726" y="1156" width="14" height="14" fill="#78350f"/>
+            <text x="1660" y="1186" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono" font-size="8.5" font-weight="700">LAB QUÍMICO</text>
+          </g>
+
+          <!-- PAREDES SÓLIDAS COM PORTAS (ESTILO AMONG US) -->
+          <g fill="#334155" stroke="#0b0d11" stroke-width="2">
+            <!-- Borda externa -->
+            <rect x="0" y="0" width="2200" height="24"/>
+            <rect x="0" y="1256" width="2200" height="24"/>
+            <rect x="0" y="0" width="24" height="1280"/>
+            <rect x="2176" y="0" width="24" height="1280"/>
+            <!-- Divisórias superiores (com portas y=220..340) -->
+            <rect x="680" y="24" width="24" height="196"/><rect x="680" y="340" width="24" height="190"/>
+            <rect x="1476" y="24" width="24" height="196"/><rect x="1476" y="340" width="24" height="190"/>
+            <!-- Paredes do corredor superior (portas: 280..440, 1010..1170, 1760..1920) -->
+            <rect x="24" y="530" width="256" height="24"/><rect x="440" y="530" width="570" height="24"/>
+            <rect x="1170" y="530" width="590" height="24"/><rect x="1920" y="530" width="256" height="24"/>
+            <!-- Paredes do corredor inferior (portas: 280..440, 1010..1170, 1760..1920) -->
+            <rect x="24" y="726" width="256" height="24"/><rect x="440" y="726" width="570" height="24"/>
+            <rect x="1170" y="726" width="590" height="24"/><rect x="1920" y="726" width="256" height="24"/>
+            <!-- Divisórias inferiores (com portas y=940..1060) -->
+            <rect x="680" y="750" width="24" height="190"/><rect x="680" y="1060" width="24" height="196"/>
+            <rect x="1476" y="750" width="24" height="190"/><rect x="1476" y="1060" width="24" height="196"/>
+          </g>
+
+          <!-- Camada de animações vivas da fábrica (turbinas, ponte rolante, LEDs CLP, drone, alertas) -->
+          <g id="mission-anim-layer"></g>
+        </g>
+
+        <g id="ghost-layer"></g>
+        <g id="edges-layer"></g>
+        <g id="items-layer"></g>
+        <line id="preview-line" x1="0" y1="0" x2="0" y2="0" stroke="#fbbf24" stroke-width="4" stroke-dasharray="6,4" visibility="hidden" pointer-events="none"/>
+        <g id="nodes-layer"></g>
+        <g id="particles-layer" pointer-events="none"></g>
+        <g id="agv-layer" pointer-events="none"></g>
+        <g id="robot-layer" pointer-events="none"></g>
+        <g id="player-layer" pointer-events="none"></g>
+      </svg>
+
+      <!-- MINIMAPA TÁTICO / PLANTA DA FÁBRICA (AMONG-US STYLE NO MODO MISSÃO) -->
+      <div id="factory-minimap" class="factory-minimap hidden">
+        <div class="minimap-hdr">
+          <span>🗺️ PLANTA DA FÁBRICA</span>
+          <span id="minimap-room-lbl" class="minimap-room">CORREDOR CENTRAL</span>
+        </div>
+        <svg id="minimap-svg" viewBox="0 0 2200 1280" preserveAspectRatio="xMidYMid meet"></svg>
+      </div>
+
+      <!-- MENU DE INTERAÇÃO CONTEXTUAL AO FICAR PERTO DE UMA MÁQUINA OU DEPÓSITO -->
+      <div id="context-menu" class="context-menu hidden">
+        <div class="ctx-header">
+          <strong id="ctx-title">TK-101</strong>
+          <button class="tut-close" onclick="closeContextMenu()">✕</button>
+        </div>
+        <div id="ctx-actions" class="ctx-actions"></div>
+      </div>
+
+      <!-- HOTBAR ESTILO FACTORIO PIXEL -->
+      <div class="px-hotbar">
+        <div id="inv-badge" class="inv-badge" title="Pegue máquinas no Depósito (canto inferior esquerdo)">
+          🎒 Mão: <span id="inv-status">Vazia</span>
+        </div>
+        <div class="hot-divider"></div>
+        <button class="hot-btn active" data-tool="move" onclick="setTool('move', this)">
+          <span class="hot-icon">✋</span>
+          <span class="hot-lbl">Mover</span>
+        </button>
+        <button class="hot-btn" data-tool="add-node" onclick="setTool('add-node', this)">
+          <span class="hot-icon">🏭</span>
+          <span class="hot-lbl">+ Máquina</span>
+        </button>
+        <button class="hot-btn" data-tool="add-pipe" onclick="setTool('add-pipe', this)">
+          <span class="hot-icon">🛢️</span>
+          <span class="hot-lbl">+ Tubo</span>
+        </button>
+        <button class="hot-btn" data-tool="add-conveyor" onclick="setTool('add-conveyor', this)">
+          <span class="hot-icon">📦</span>
+          <span class="hot-lbl">+ Esteira</span>
+        </button>
+        <button class="hot-btn" data-tool="add-cable" onclick="setTool('add-cable', this)">
+          <span class="hot-icon">⚡</span>
+          <span class="hot-lbl">+ Cabo</span>
+        </button>
+        <button class="hot-btn" data-tool="toggle-loop" onclick="setTool('toggle-loop', this)">
+          <span class="hot-icon">🔄</span>
+          <span class="hot-lbl">Auto-Laço</span>
+        </button>
+        <button class="hot-btn hot-danger" data-tool="delete" onclick="setTool('delete', this)">
+          <span class="hot-icon">🗑️</span>
+          <span class="hot-lbl">Apagar</span>
+        </button>
+
+        <div class="hot-divider"></div>
+
+        <select id="new-node-type" class="px-select" title="Tipo da nova máquina">
+          <option value="tank">Tanque (TK)</option>
+          <option value="reactor">Reator (R)</option>
+          <option value="conveyor_station">Esteira (NaOH)</option>
+          <option value="separator">Decantador</option>
+          <option value="pump">Bomba (P)</option>
+        </select>
+      </div>
+    </main>
+
+      <!-- BARRA DO ROBÔ GUIA FORA DA CENA (EMBAIXO) — NUNCA TAMPA A FÁBRICA! -->
+      <div id="engineer-guide" class="eng-guide mode-big hidden">
+        <div class="eng-avatar-box" title="CL-P8 — Robô Instrutor">
+          <svg class="eng-svg" viewBox="0 0 64 64" shape-rendering="crispEdges">
+            <rect width="64" height="64" fill="#141b24"/>
+            <rect x="30" y="4" width="4" height="8" fill="#64748b"/>
+            <rect x="28" y="2" width="8" height="4" fill="#38bdf8"/>
+            <rect x="14" y="12" width="36" height="24" fill="#475569" stroke="#0f172a" stroke-width="2"/>
+            <rect x="16" y="14" width="32" height="4" fill="#64748b"/>
+            <rect x="18" y="19" width="28" height="10" fill="#0f172a"/>
+            <rect x="21" y="21" width="7" height="5" fill="#38bdf8"/>
+            <rect x="36" y="21" width="7" height="5" fill="#38bdf8"/>
+            <rect x="23" y="22" width="2" height="2" fill="#e0f2fe"/>
+            <rect x="38" y="22" width="2" height="2" fill="#e0f2fe"/>
+            <rect x="22" y="31" width="20" height="3" fill="#0f172a"/>
+            <rect x="24" y="32" width="4" height="1" fill="#34d399"/>
+            <rect x="30" y="32" width="4" height="1" fill="#34d399"/>
+            <rect x="36" y="32" width="4" height="1" fill="#34d399"/>
+            <rect x="26" y="36" width="12" height="4" fill="#334155"/>
+            <rect x="14" y="40" width="36" height="20" fill="#334155" stroke="#0f172a" stroke-width="2"/>
+            <rect x="20" y="44" width="24" height="12" fill="#1e293b"/>
+            <rect x="23" y="47" width="6" height="6" fill="#fbbf24"/>
+            <rect x="32" y="48" width="9" height="2" fill="#38bdf8"/>
+            <rect x="32" y="51" width="6" height="2" fill="#34d399"/>
+            <rect x="8" y="42" width="6" height="12" fill="#f59e0b"/>
+            <rect x="50" y="42" width="6" height="12" fill="#f59e0b"/>
+          </svg>
+          <div class="eng-name">ROBÔ CL-P8</div>
+        </div>
+
+        <div class="eng-bubble">
+          <div class="eng-bubble-head">
+            <span id="tut-step-badge" class="tut-badge">LIÇÃO 1/4</span>
+            <strong id="tut-title" class="tut-title">Reflexividade</strong>
+            <button class="tut-close" onclick="toggleTutorial()" title="Ocultar Painel">✕</button>
+          </div>
+          <p id="tut-desc" class="tut-desc"></p>
+          <div id="tut-action-box" class="tut-action-box"></div>
+          <div id="tut-status-msg" class="tut-status-msg"></div>
+          <div id="tut-nav" class="tut-nav"></div>
+        </div>
+      </div>
+    </div><!-- /px-main-col -->
+
+    <!-- HUD LATERAL DIREITO -->
+    <aside class="px-hud">
+      <div class="hud-panel">
+        <div class="hud-title">📊 PROPRIEDADES DA RELAÇÃO</div>
+        <div class="prop-list">
+          <div class="prop-item" id="prop-reflexive" onclick="highlightIssue('reflexive')">
+            <div class="prop-head">
+              <span class="led" id="led-reflexive"></span>
+              <strong>Reflexiva</strong>
+              <span class="prop-formula">(a,a) ∈ R</span>
+            </div>
+            <div class="prop-detail" id="det-reflexive">—</div>
+          </div>
+
+          <div class="prop-item" id="prop-symmetric" onclick="highlightIssue('symmetric')">
+            <div class="prop-head">
+              <span class="led" id="led-symmetric"></span>
+              <strong>Simétrica</strong>
+              <span class="prop-formula">a→b ⇒ b→a</span>
+            </div>
+            <div class="prop-detail" id="det-symmetric">—</div>
+          </div>
+
+          <div class="prop-item" id="prop-antisymmetric" onclick="highlightIssue('antisymmetric')">
+            <div class="prop-head">
+              <span class="led" id="led-antisymmetric"></span>
+              <strong>Antissimétrica</strong>
+              <span class="prop-formula">sem a↔b</span>
+            </div>
+            <div class="prop-detail" id="det-antisymmetric">—</div>
+          </div>
+
+          <div class="prop-item" id="prop-transitive" onclick="highlightIssue('transitive')">
+            <div class="prop-head">
+              <span class="led" id="led-transitive"></span>
+              <strong>Transitiva</strong>
+              <span class="prop-formula">a→b→c ⇒ a→c</span>
+            </div>
+            <div class="prop-detail" id="det-transitive">—</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-panel">
+        <div class="hud-title">🏷️ CLASSIFICAÇÃO &amp; ATALHOS</div>
+        <div id="class-box" class="class-box"></div>
+        <div class="hud-btn-grid">
+          <button id="btn-loop-all" class="px-btn px-btn-sm" onclick="addAllSelfLoops()">🔄 Auto-Laço Todos</button>
+          <button id="btn-ghost" class="px-btn px-btn-sm" onclick="toggleGhostTransitive()">👻 Ver Faltantes</button>
+          <button id="btn-warshall" class="px-btn px-btn-sm px-btn-amber" onclick="applyTransitiveClosure()">⚡ Fecho Warshall</button>
+          <button id="btn-total" class="px-btn px-btn-sm px-btn-green" onclick="makeTotalOrder()">📏 Ordem Total</button>
+          <button id="btn-hasse" class="px-btn px-btn-sm" style="grid-column: span 2;" onclick="toggleHasseDiagram()">📐 Ver Diagrama de Hasse (Aula 29)</button>
+        </div>
+      </div>
+
+      <div class="hud-panel">
+        <div class="hud-title">🔢 MATRIZ M<sub>R</sub> (<span id="stats-counts">0 nós • 0 arestas</span>)</div>
+        <div id="matrix-container" class="matrix-container"></div>
+      </div>
+
+      <div class="hud-panel">
+        <div class="hud-title">🔍 INSPETOR</div>
+        <div id="inspector-box" class="inspector-box">Passe o mouse ou clique em uma máquina ou conexão.</div>
+      </div>
+
+      <div class="hud-credits">
+        🎨 Design elaborado por <strong>Igor Fantucci</strong><br>
+        <span>ECAA08 Automática • Planta de Biodiesel (Grupo 5)</span>
+      </div>
+    </aside>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
